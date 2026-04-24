@@ -26,7 +26,7 @@ enode://<WSL_ENODE>@YOUR_LAN_IP:WSL_PORT
 
 ## Official DAC Testnet Nodes
 
-The following are the DAC authority nodes used as primary external peers:
+The following are the DAC authority nodes used as primary external peers. Official enodes are publicly available at: [https://enodes.dachain.tech/testnet/](https://enodes.dachain.tech/testnet/)
 
 | # | IP Address       | Role           |
 |---|------------------|----------------|
