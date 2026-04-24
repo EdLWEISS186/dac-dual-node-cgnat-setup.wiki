@@ -9,13 +9,13 @@ This document describes the network topology for running a dual DAC node setup (
 ## Network Diagram
 
 ```
-                 [ DAC Official Nodes ]
-                           ↑
-             ┌─────────────┴─────────────┐
-             ↑                           ↑
-     [ Windows Node ]      ⇄       [ WSL Node ]
-   192.168.100.7:28657          192.168.100.7:30304
-         (Primary)                  (Secondary)
+                    [ DAC Official Nodes ]
+                               ↑
+             ┌─────────────────┴─────────────────┐
+             ↑                                   ↑
+     [ Windows Node ]          ⇄           [ WSL Node ]
+   YOUR_LAN_IP:WINDOWS_PORT             YOUR_LAN_IP:WSL_PORT
+         (Primary)                          (Secondary)
 ```
 
 ---
@@ -24,26 +24,29 @@ This document describes the network topology for running a dual DAC node setup (
 
 ### Windows Node
 
-| Destination       | Status    | Description              |
-|-------------------|-----------|--------------------------|
-| DAC Official Nodes | ✅ Active | Primary sync path        |
-| WSL Node          | ✅ Active | Internal LAN redundancy  |
+| Destination        | Status     | Description              |
+|--------------------|------------|--------------------------|
+| DAC Official Nodes | ✅ Active  | Primary sync path        |
+| WSL Node           | ✅ Active  | Internal LAN redundancy  |
 
 ### WSL Node
 
-| Destination        | Status    | Description              |
-|--------------------|-----------|--------------------------|
-| DAC Official Nodes  | ✅ Active | Secondary sync path      |
-| Windows Node        | ✅ Active | Via host IP, internal LAN |
+| Destination        | Status     | Description               |
+|--------------------|------------|---------------------------|
+| DAC Official Nodes | ✅ Active  | Secondary sync path       |
+| Windows Node       | ✅ Active  | Via host IP, internal LAN |
 
 ---
 
 ## Address Mapping
 
-| Node         | Enode Source   | Advertised Address        | Port  |
-|--------------|----------------|---------------------------|-------|
-| Windows Node | Native         | `192.168.100.7`           | 28657 |
-| WSL Node     | NAT via Windows | `192.168.100.7`          | 30304 |
+| Node         | Enode Source    | Advertised Address  | Port              |
+|--------------|-----------------|---------------------|-------------------|
+| Windows Node | Native          | Your LAN IP         | e.g. `28657`      |
+| WSL Node     | NAT via Windows | Your LAN IP         | e.g. `30304`      |
+
+> Both nodes advertise the same LAN IP — the Windows host IP — since WSL routes through the host.
+> To find your LAN IP: run `ipconfig` on Windows → look for **IPv4 Address** under your active adapter.
 
 ---
 
@@ -61,10 +64,10 @@ WSL     → Official     →  Secondary sync path
 
 ### NAT Setting (Both Nodes)
 
-WSL must explicitly advertise the Windows host IP to avoid using the WSL-internal address:
+WSL must explicitly advertise the Windows host LAN IP to avoid using the WSL-internal address:
 
-```bash
---nat extip:192.168.100.7
+```
+--nat extip:YOUR_LAN_IP
 ```
 
 ### Static Peers
@@ -75,7 +78,7 @@ Static peers are required on both nodes to:
 - Reduce connection instability under CGNAT
 - Ensure both internal and external paths remain active
 
-> ⚠️ Do **not** use `127.0.0.1` for inter-node peering. Always use `192.168.100.7`.
+> ⚠️ Do **not** use `localhost` or loopback address for inter-node peering — WSL and Windows are on different network interfaces. Always use the Windows host LAN IP for both nodes.
 
 ---
 
@@ -83,10 +86,10 @@ Static peers are required on both nodes to:
 
 | Goal                                  | Status       |
 |---------------------------------------|--------------|
-| Stable operation under CGNAT          | ✅ Achieved   |
-| No dependency on inbound connections  | ✅ Achieved   |
-| Redundant peer paths                  | ✅ Achieved   |
-| Consistent long-running node behavior | ✅ Achieved   |
+| Stable operation under CGNAT          | ✅ Achieved  |
+| No dependency on inbound connections  | ✅ Achieved  |
+| Redundant peer paths                  | ✅ Achieved  |
+| Consistent long-running node behavior | ✅ Achieved  |
 
 ---
 
